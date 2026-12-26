@@ -3,6 +3,7 @@ import * as model from "./model.js";
 import * as diagrams from "./diagrams.js";
 import { QUICK_GUIDE, buildSteps, makeReport } from "./content.js";
 import { lessonSections } from "./lesson.js";
+import { initializeTheme } from "./theme.js";
 
 const $ = id => document.getElementById(id);
 let inputs = { ...model.DEFAULTS };
@@ -17,7 +18,7 @@ function node(tag, text, className) {
 }
 function announce(message, bad = false) {
   $("action-status").textContent = message;
-  $("action-status").style.color = bad ? "#a33526" : "#176f59";
+  $("action-status").style.color = bad ? "var(--figure-probe)" : "var(--green)";
 }
 function showError(error) {
   if (!(error instanceof model.InputError)) console.error(error);
@@ -235,5 +236,6 @@ $("quick-content").replaceChildren(...QUICK_GUIDE.map(([title, body]) => {
 }));
 window.addEventListener("error", event => announce(`Application error: ${event.message}. See browser console.`, true));
 window.addEventListener("unhandledrejection", event => showError(event.reason));
+initializeTheme($("theme-toggle"));
 syncFields();
 render();

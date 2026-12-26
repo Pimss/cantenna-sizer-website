@@ -1,5 +1,6 @@
 import { MODES, TE11, CUTOFF, cutoffFrequency, te11Field } from "./core.js";
 import { fmtFrequency, FREQ_PRESETS } from "./model.js";
+import { svgColor } from "./theme.js";
 
 const NS = "http://www.w3.org/2000/svg";
 let renderCount = 0;
@@ -214,7 +215,7 @@ export function dispersionGeometry(band, des) {
   let note = "Enter a valid frequency to mark your operating point.";
   if (des?.guide !== null && des?.guide !== undefined) {
     const r = des.f / band.cutoff, g = des.guide / des.lambda0;
-    if (r <= 2.5 && g <= 5) shapes.push(circle(x(r), y(g), 6, colors.bad));
+    if (r <= 2.5 && g <= 5) shapes.push(circle(x(r), y(g), 6, colors.bad, { "data-operating-point": "" }));
     note = `Your point: f/fc = ${r.toFixed(3)}, lambda_g/lambda0 = ${g.toFixed(2)}${r > 2.5 || g > 5 ? " (outside plot)" : ""}.`;
   } else if (des) {
     note = `At or below cutoff: f/fc = ${(des.f / band.cutoff).toFixed(3)}; no travelling wave.`;
@@ -339,14 +340,15 @@ export function renderSvg(svg, shapes, title, height = 320) {
   }
   const arrow = document.createElementNS(NS, "path");
   arrow.setAttribute("d", "M0,0 L5,2.5 L0,5 Z");
-  arrow.setAttribute("fill", colors.good);
+  arrow.setAttribute("fill", svgColor(colors.good));
   marker.append(arrow);
   defs.append(marker);
   svg.append(defs);
   for (const item of shapes) {
     const element = document.createElementNS(NS, item.tag);
     for (const [key, value] of Object.entries(item.attrs)) {
-      element.setAttribute(key, key === "marker-end" ? `url(#${markerId})` : String(value));
+      element.setAttribute(key, key === "marker-end" ? `url(#${markerId})`
+        : ["fill", "stroke"].includes(key) ? svgColor(value) : String(value));
     }
     if (item.text) element.textContent = item.text;
     svg.append(element);
