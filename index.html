@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Size a can antenna, explore waveguide physics, and get a personalised build guide. All calculations run locally in your browser.">
+  <title>Cantenna Sizer | Can antenna calculator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to results</a>
+  <header class="site-header">
+    <div class="brand-mark" aria-hidden="true">C</div>
+    <div><p class="eyebrow">FROM CAN TO ANTENNA</p><h1>Cantenna Sizer</h1></div>
+  </header>
+  <noscript><p class="notice bad">JavaScript is required for this calculator. Enable it and reload.</p></noscript>
+  <div class="workspace">
+    <aside class="input-panel" aria-label="Design inputs">
+      <form id="inputs" novalidate>
+        <fieldset>
+          <legend><span class="step">1</span> Your can</legend>
+          <p class="hint">Measure the <strong>inside</strong>. Keep the closed back intact.</p>
+          <label for="length_unit">Length unit</label>
+          <select id="length_unit" name="length_unit"><option>mm</option><option>cm</option><option>in</option></select>
+          <label for="diameter">Inner diameter <span class="unit-label">mm</span></label>
+          <input id="diameter" name="diameter" value="83" inputmode="decimal" aria-describedby="diameter-error">
+          <p class="field-error" id="diameter-error"></p>
+          <label for="length">Inner depth <span class="unit-label">mm</span></label>
+          <input id="length" name="length" value="200" inputmode="decimal" aria-describedby="length-error">
+          <p class="field-error" id="length-error"></p>
+          <label for="extension">Extension you can add <span class="unit-label">mm</span></label>
+          <input id="extension" name="extension" value="0" inputmode="decimal" aria-describedby="extension-help extension-error">
+          <p class="hint" id="extension-help">0 = none. Cutting is always possible.</p>
+          <p class="field-error" id="extension-error"></p>
+          <label for="can-preset">Example can <small>(approximate)</small></label>
+          <select id="can-preset"><option value="">Choose an example...</option></select>
+          <button type="button" id="suggest" class="secondary" aria-describedby="suggest-help">Suggest frequency</button>
+          <p class="hint" id="suggest-help">Find a frequency for your can and available extension.</p>
+        </fieldset>
+        <fieldset>
+          <legend><span class="step">2</span> Target frequency</legend>
+          <div class="frequency-fields">
+            <div><label for="frequency">Frequency</label><input id="frequency" name="frequency" value="2437" inputmode="decimal" aria-describedby="frequency-error"></div>
+            <div><label for="freq_unit">Unit</label><select id="freq_unit" name="freq_unit"><option>MHz</option><option>GHz</option></select></div>
+          </div>
+          <p class="field-error" id="frequency-error"></p>
+          <label for="freq-preset">Common band</label>
+          <select id="freq-preset"><option value="">Choose a frequency...</option></select>
+          <button type="button" id="recommended">Recommended can</button>
+          <p class="hint">Size a new can from frequency alone. Replaces dimensions and resets extension. Starting values, not an RF optimum.</p>
+        </fieldset>
+      </form>
+      <section class="project-tools" aria-labelledby="project-heading">
+        <h2 id="project-heading">Your project</h2>
+        <div class="button-pair"><button id="save" class="secondary">Save JSON</button><button id="load" class="secondary">Load JSON</button></div>
+        <input type="file" id="project-file" accept=".json,application/json" hidden>
+        <div class="button-pair"><button id="report" class="secondary">Text report</button><button id="print" class="secondary">Print / PDF</button></div>
+        <p class="hint" id="export-help">Downloads stay on your device. No files are uploaded.</p>
+        <p id="action-status" role="status" aria-live="polite"></p>
+      </section>
+    </aside>
+    <main id="main">
+      <section id="verdict" class="verdict" aria-live="polite" aria-atomic="true"><p class="eyebrow">YOUR DESIGN</p><h2 id="verdict-title">Calculating...</h2><p id="verdict-detail"></p></section>
+      <div class="key-results" aria-label="Key dimensions">
+        <article class="probe-result"><p>Probe from back</p><strong id="key-distance">--</strong><small>Placement: guide wavelength / 4</small></article>
+        <article class="probe-result"><p>Probe wire length</p><strong id="key-probe">--</strong><small>Inside wall to tip: free-space wavelength / 4</small></article>
+        <article class="depth-result"><p>Ideal depth for current frequency</p><strong id="key-depth">--</strong><small>Starting value; tune the assembly</small></article>
+      </div>
+      <nav class="view-nav" aria-label="Calculator sections">
+        <button data-panel="design" aria-pressed="true">Design</button>
+        <button data-panel="frequency-range" aria-pressed="false">Frequency range</button>
+        <button data-panel="build" aria-pressed="false">Build guide</button>
+        <button data-panel="quick" aria-pressed="false">Quick guide</button>
+        <button data-panel="physics" aria-pressed="false">Physics &amp; maths</button>
+      </nav>
+      <section id="design" class="view-panel" aria-labelledby="design-heading">
+        <h2 id="design-heading">Your can, to scale</h2>
+        <p class="hint">On small screens, scroll drawings sideways to read the annotations.</p>
+        <ul id="messages" class="messages"></ul>
+        <div class="drawing-grid">
+          <figure><svg id="side-view"></svg><figcaption>Side view: consistent scale on both axes.</figcaption></figure>
+          <figure><svg id="front-view"></svg><figcaption>Front view has its own scale. Green outlines: diameter window.</figcaption></figure>
+        </div>
+        <h3>Dimensions &amp; decisions</h3><dl id="results" class="results"></dl>
+      </section>
+      <section id="frequency-range" class="view-panel" hidden aria-labelledby="frequency-heading">
+        <h2 id="frequency-heading">Find the right band</h2>
+        <figure><svg id="frequency-gauge"></svg><figcaption id="band-caption"></figcaption></figure>
+        <p>The recommended band depends on diameter. The usable band also requires enough depth, including the extension you can add. A suggested frequency is not proof that a short can will work.</p>
+        <ul id="preset-markers" class="preset-markers"></ul>
+      </section>
+      <section id="build" class="view-panel" hidden aria-labelledby="build-heading">
+        <h2 id="build-heading">From numbers to a working antenna</h2><ol id="build-steps" class="guide-list"></ol>
+      </section>
+      <section id="quick" class="view-panel" hidden aria-labelledby="quick-heading">
+        <h2 id="quick-heading">The essentials</h2><div id="quick-content"></div>
+      </section>
+      <section id="physics" class="view-panel" hidden aria-labelledby="physics-heading">
+        <h2 id="physics-heading">Inside the waveguide</h2><p class="hint">Ideal physics, practical rules, and examples using your current inputs.</p><div id="lesson-content"></div>
+      </section>
+      <p class="model-note"><strong>A starting point, not a measured RF optimum.</strong> These rules ignore connector geometry, wall losses and aperture matching. Finish with an SWR meter or NanoVNA.</p>
+    </main>
+  </div>
+  <footer>Built for curious makers. No account, no backend, no tracking.</footer>
+</body>
+</html>
